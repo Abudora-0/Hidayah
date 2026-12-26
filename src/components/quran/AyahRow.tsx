@@ -3,8 +3,11 @@
 import { memo, useState } from "react";
 
 import { AyahMarker } from "@/components/ornament/AyahMarker";
-import type { Ayah } from "@/lib/quran";
+import { ayahAnchor, copyableArabic, type Ayah } from "@/lib/quran";
 import { useLanguage } from "@/lib/i18n";
+import { LANGUAGE_DIRECTION, type Language } from "@/lib/i18n-shared";
+import { playClips } from "@/lib/recitation";
+import type { Word } from "@/lib/words";
 
 type AyahRowProps = {
   ayah: Ayah;
@@ -15,6 +18,9 @@ type AyahRowProps = {
   showEnglish: boolean;
   showUrdu: boolean;
   isPlaying: boolean;
+  /** Set when reading word by word. */
+  words?: Word[];
+  wordLanguage?: Language;
   onPlay: () => void;
   onTafsir: () => void;
 };
@@ -56,6 +62,8 @@ function AyahRowInner({
   showEnglish,
   showUrdu,
   isPlaying,
+  words,
+  wordLanguage = "en",
   onPlay,
   onTafsir,
 }: AyahRowProps) {
@@ -63,7 +71,7 @@ function AyahRowInner({
   const [copied, setCopied] = useState(false);
 
   async function copy() {
-    const parts = [ayah.arabic];
+    const parts = [copyableArabic(ayah.arabic)];
     if (showEnglish && ayah.translations[englishEdition]) {
       parts.push(ayah.translations[englishEdition]);
     }
@@ -83,10 +91,10 @@ function AyahRowInner({
 
   return (
     <article
-      id={`ayah-${ayah.numberInSurah}`}
-      className={`group relative scroll-mt-24 rounded-[14px] border px-4 py-6 transition-all duration-500 sm:px-6 ${
+      id={ayahAnchor(ayah)}
+      className={`group relative scroll-mt-24 rounded-[14px] border px-4 py-6 transition-colors duration-500 sm:px-6 ${
         isPlaying
-          ? "border-gold bg-surface-1"
+          ? "border-transparent bg-gold/8 before:absolute before:inset-y-5 before:start-0 before:w-[3px] before:rounded-full before:bg-gold"
           : "border-transparent hover:border-line hover:bg-surface-1/50"
       }`}
     >
@@ -94,16 +102,45 @@ function AyahRowInner({
         <AyahMarker number={ayah.numberInSurah} active={isPlaying} />
 
         <div className="min-w-0 flex-1">
-          <p
-            dir="rtl"
-            lang="ar"
-            className={`font-quran text-ink transition-colors duration-500 ${
-              isPlaying ? "text-gold-ink" : ""
-            }`}
-            style={{ fontSize: `${arabicSize}px` }}
-          >
-            {ayah.arabic}
-          </p>
+          {words ? (
+            <ul dir="rtl" className="flex flex-wrap gap-x-1 gap-y-4">
+              {words.map((word, index) => (
+                <li key={index}>
+                  <button
+                    type="button"
+                    onClick={() => word.audio && playClips([word.audio])}
+                    className="flex h-full flex-col items-center rounded-[10px] px-2 py-1 transition-colors hover:bg-gold/10"
+                  >
+                    <span
+                      lang="ar"
+                      className="font-quran text-ink"
+                      style={{ fontSize: `${arabicSize}px` }}
+                    >
+                      {word.arabic}
+                    </span>
+                    <span
+                      lang={wordLanguage}
+                      dir={LANGUAGE_DIRECTION[wordLanguage]}
+                      className={`mt-1 max-w-36 text-center text-gold-ink ${
+                        wordLanguage === "ur" ? "font-urdu text-sm" : "text-xs"
+                      }`}
+                    >
+                      {word.meaning}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p
+              dir="rtl"
+              lang="ar"
+              className="font-quran text-ink"
+              style={{ fontSize: `${arabicSize}px` }}
+            >
+              {ayah.arabic}
+            </p>
+          )}
 
           {showEnglish && ayah.translations[englishEdition] ? (
             <p className="mt-5 text-[0.95rem] leading-relaxed text-ink-dim">

@@ -1,12 +1,13 @@
 import { ARABIC_EDITION } from "@/data/editions";
+import { fetchJson } from "./fetch-json";
 
 const API = "https://api.alquran.cloud/v1";
 
-/**
- * The text of the Quran does not change, so responses are cached for a year.
- * Next does not cache fetch by default, so this has to be explicit.
- */
-const FOREVER = { next: { revalidate: 31536000 } } as const;
+// The IndoPak script has to come from here, since it is the text the IndoPak
+// font was drawn for. Verse ids match the global ayah numbers of the API above.
+const INDOPAK_API = "https://api.quran.com/api/v4/quran/verses/indopak_nastaleeq";
+
+export const BISMILLAH = "بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحِیْمِ";
 
 export type SurahSummary = {
   number: number;
@@ -35,45 +36,44 @@ export type Surah = SurahSummary & {
 };
 
 /* ==========================================================================
-   Bismillah handling
-
-   The Arabic edition prepends the bismillah to the first ayah of every surah
-   except At Tawbah, even though it is only part of the text in Al Fatihah. It
-   is rendered separately in the surah opening, so leaving it in place would
-   print it twice.
-
-   Matching is done with diacritics removed, because the exact vowel marking
-   differs between editions and a literal string comparison is brittle.
+   Arabic text helpers
    ========================================================================== */
 
-const DIACRITICS = /[ؐ-ًؚ-ٰٟۖ-ۭـ﻿]/g;
+const DIACRITICS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640\uFEFF]/g;
 
+/** Bare letters, so a search matches however the text happens to be vowelled. */
 export function withoutDiacritics(text: string) {
   return text
     .replace(DIACRITICS, "")
-    .replace(/ٱ/g, "ا")
+    .replace(/\u0671/g, "\u0627")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-const BISMILLAH_BARE = withoutDiacritics(
-  "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
-);
+/**
+ * The IndoPak text ends each verse with an end mark and carries numbering
+ * glyphs that only exist in its own font. Neither survives a paste elsewhere.
+ */
+export function copyableArabic(text: string) {
+  return text
+    .replace(/\s*\u06DF\S*$/, "")
+    .replace(/[\uE000-\uF8FF]/g, "")
+    .trim();
+}
 
-export function stripLeadingBismillah(text: string) {
-  const cleaned = text.replace(/^﻿/, "");
+// Surah names arrive in Uthmani spelling, which looks foreign in IndoPak type.
+function indopakName(name: string) {
+  return name.replace(/\u0671/g, "\u0627").replace(/\u06E1/g, "\u0652");
+}
 
-  let end = 0;
-  let acc = "";
-  for (let i = 0; i < cleaned.length && i < 90; i++) {
-    acc += cleaned[i];
-    // Keep extending while the bare form still matches, so trailing vowel
-    // marks belonging to the bismillah are consumed too.
-    if (withoutDiacritics(acc) === BISMILLAH_BARE) end = i + 1;
-  }
-
-  if (end === 0) return cleaned;
-  return cleaned.slice(end).trim();
+/**
+ * The IndoPak text leaves the bismillah of Al Fatihah unnumbered, so its end
+ * glyphs run one behind the numbering used by the translations and audio.
+ * The font lays its number glyphs out in order from U+F500.
+ */
+function renumberFatihah(text: string, numberInSurah: number) {
+  const glyph = String.fromCharCode(0xf500 + numberInSurah - 1);
+  return text.replace(/[\uF500-\uF61E]$/, glyph);
 }
 
 /* ==========================================================================
@@ -99,37 +99,34 @@ type CloudSurah = {
   ayahs: CloudAyah[];
 };
 
-const RETRY_STATUSES = new Set([429, 500, 502, 503, 504]);
-
-/**
- * Fetches and unwraps the API envelope, retrying briefly on rate limiting.
- *
- * The upstream API is free and does throttle under load, so a transient 429
- * should not surface as a broken page. Backoff is short and bounded, since a
- * reader is waiting.
- */
-async function getJson<T>(url: string, attempt = 0): Promise<T> {
-  const res = await fetch(url, FOREVER);
-
-  if (!res.ok) {
-    if (RETRY_STATUSES.has(res.status) && attempt < 3) {
-      await new Promise((resolve) =>
-        setTimeout(resolve, 400 * 2 ** attempt),
-      );
-      return getJson<T>(url, attempt + 1);
-    }
-    throw new Error(`Request failed with ${res.status}: ${url}`);
-  }
-
-  const body = (await res.json()) as { code: number; data: T };
+/** Unwraps the envelope every alquran.cloud response comes in. */
+async function getJson<T>(url: string): Promise<T> {
+  const body = await fetchJson<{ data: T }>(url);
   return body.data;
+}
+
+/** IndoPak Arabic keyed by global ayah number. */
+async function fetchArabic(filter: string) {
+  const body = await fetchJson<{
+    verses: { id: number; text_indopak_nastaleeq: string }[];
+  }>(`${INDOPAK_API}?${filter}`);
+
+  const byNumber = new Map(
+    body.verses.map((verse) => [verse.id, verse.text_indopak_nastaleeq]),
+  );
+
+  return (globalNumber: number) => {
+    const text = byNumber.get(globalNumber);
+    if (!text) throw new Error(`No Arabic text for ayah ${globalNumber}`);
+    return text;
+  };
 }
 
 export async function fetchSurahList(): Promise<SurahSummary[]> {
   const data = await getJson<CloudSurah[]>(`${API}/surah`);
   return data.map((surah) => ({
     number: surah.number,
-    arabicName: surah.name,
+    arabicName: indopakName(surah.name),
     englishName: surah.englishName,
     translatedName: surah.englishNameTranslation,
     ayahCount: surah.numberOfAyahs,
@@ -147,20 +144,15 @@ export async function fetchSurah(
   translationIds: string[],
 ): Promise<Surah> {
   const editions = [ARABIC_EDITION, ...translationIds].join(",");
-  const data = await getJson<CloudSurah[]>(
-    `${API}/surah/${number}/editions/${editions}`,
-  );
+  const [data, arabicText] = await Promise.all([
+    getJson<CloudSurah[]>(`${API}/surah/${number}/editions/${editions}`),
+    fetchArabic(`chapter_number=${number}`),
+  ]);
 
   const [arabic, ...rest] = data;
   const hasBismillah = number !== 9;
 
   const ayahs: Ayah[] = arabic.ayahs.map((ayah, index) => {
-    // Al Fatihah counts the bismillah as its first ayah, so it stays.
-    const text =
-      index === 0 && number !== 1
-        ? stripLeadingBismillah(ayah.text)
-        : ayah.text.replace(/^﻿/, "");
-
     const translations: Record<string, string> = {};
     rest.forEach((edition, editionIndex) => {
       translations[translationIds[editionIndex]] =
@@ -170,7 +162,10 @@ export async function fetchSurah(
     return {
       numberInSurah: ayah.numberInSurah,
       globalNumber: ayah.number,
-      arabic: text,
+      arabic:
+        number === 1
+          ? renumberFatihah(arabicText(ayah.number), ayah.numberInSurah)
+          : arabicText(ayah.number),
       juz: ayah.juz,
       page: ayah.page,
       sajda: Boolean(ayah.sajda),
@@ -180,7 +175,7 @@ export async function fetchSurah(
 
   return {
     number: arabic.number,
-    arabicName: arabic.name,
+    arabicName: indopakName(arabic.name),
     englishName: arabic.englishName,
     translatedName: arabic.englishNameTranslation,
     ayahCount: arabic.numberOfAyahs,
@@ -188,6 +183,12 @@ export async function fetchSurah(
     hasBismillah,
     ayahs,
   };
+}
+
+/** DOM id of a verse. A para holds several surahs, so there it names both. */
+export function ayahAnchor(ayah: { numberInSurah: number; surahNumber?: number }) {
+  const { surahNumber, numberInSurah } = ayah;
+  return surahNumber ? `ayah-${surahNumber}-${numberInSurah}` : `ayah-${numberInSurah}`;
 }
 
 /**
@@ -241,13 +242,16 @@ export async function fetchJuz(
 ): Promise<Juz> {
   const editions = [ARABIC_EDITION, ...translationIds];
 
-  const responses = await Promise.all(
-    editions.map((edition) =>
-      getJson<{ number: number; ayahs: CloudJuzAyah[] }>(
-        `${API}/juz/${number}/${edition}`,
+  const [responses, arabicText] = await Promise.all([
+    Promise.all(
+      editions.map((edition) =>
+        getJson<{ number: number; ayahs: CloudJuzAyah[] }>(
+          `${API}/juz/${number}/${edition}`,
+        ),
       ),
     ),
-  );
+    fetchArabic(`juz_number=${number}`),
+  ]);
 
   const [arabic, ...rest] = responses;
 
@@ -269,17 +273,10 @@ export async function fetchJuz(
       surahs.push({
         number: ayah.surah.number,
         englishName: ayah.surah.englishName,
-        arabicName: ayah.surah.name,
+        arabicName: indopakName(ayah.surah.name),
       });
       previousSurah = ayah.surah.number;
     }
-
-    // The bismillah is prefixed to the opening ayah of each surah here too,
-    // and Al Fatihah is the one place it is genuinely part of the text.
-    const text =
-      startsSurah && ayah.surah.number !== 1
-        ? stripLeadingBismillah(ayah.text)
-        : ayah.text.replace(/^\ufeff/, "");
 
     const translations: Record<string, string> = {};
     for (const edition of byEdition) {
@@ -289,13 +286,16 @@ export async function fetchJuz(
     return {
       numberInSurah: ayah.numberInSurah,
       globalNumber: ayah.number,
-      arabic: text,
+      arabic:
+        ayah.surah.number === 1
+          ? renumberFatihah(arabicText(ayah.number), ayah.numberInSurah)
+          : arabicText(ayah.number),
       juz: ayah.juz,
       page: ayah.page,
       sajda: Boolean(ayah.sajda),
       translations,
       surahNumber: ayah.surah.number,
-      surahArabicName: ayah.surah.name,
+      surahArabicName: indopakName(ayah.surah.name),
       surahEnglishName: ayah.surah.englishName,
       startsSurah,
     };

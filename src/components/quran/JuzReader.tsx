@@ -8,6 +8,7 @@ import { AudioPlayer } from "./AudioPlayer";
 import { AyahRow } from "./AyahRow";
 import { AyahSheet } from "./AyahSheet";
 import { MushafView } from "./MushafView";
+import { PdfButton, type PrintSurah } from "./PdfButton";
 import { ReaderControls } from "./ReaderControls";
 import { ReaderPager } from "./ReaderPager";
 import { TafsirPanel } from "./TafsirPanel";
@@ -16,12 +17,14 @@ import { useLanguage } from "@/lib/i18n";
 import { isBookmarked, setLastRead, toggleBookmark, useReading } from "@/lib/reading";
 import { PAGE_SIZE, useAyahPagination } from "@/lib/pagination";
 import { useRecitation } from "@/lib/recitation";
-import { type Juz, type JuzAyah } from "@/lib/quran";
-
-const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
+import { ayahAnchor, BISMILLAH, type Juz, type JuzAyah } from "@/lib/quran";
+import { useTranslations } from "@/lib/translations";
+import { useWords } from "@/lib/words";
 
 type JuzReaderProps = {
   juz: Juz;
+  /** Editions the server already loaded, so we know what is missing. */
+  loadedEditions: string[];
   previous: number | null;
   next: number | null;
 };
@@ -33,7 +36,14 @@ type JuzReaderProps = {
  * ayah numbering restarts at each surah, headings have to appear mid stream,
  * and audio has to walk the flat list rather than count up to a surah length.
  */
-export function JuzReader({ juz, previous, next }: JuzReaderProps) {
+function bySurah(ayahs: JuzAyah[], surahs: Juz["surahs"]): PrintSurah[] {
+  return surahs.map((surah) => ({
+    ...surah,
+    ayahs: ayahs.filter((ayah) => ayah.surahNumber === surah.number),
+  }));
+}
+
+export function JuzReader({ juz, loadedEditions, previous, next }: JuzReaderProps) {
   const { t } = useLanguage();
   const settings = useSettings();
   const reading = useReading();
@@ -43,18 +53,30 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
   const { englishEdition, urduEdition, showEnglish, showUrdu, readingMode } =
     settings.quran;
   const mushaf = readingMode === "mushaf";
+  const editions = mushaf
+    ? []
+    : [showEnglish && englishEdition, showUrdu && urduEdition].filter(
+        (id) => typeof id === "string",
+      );
+  const ayahs = useTranslations(
+    `juz/${juz.number}`,
+    juz.ayahs,
+    editions,
+    loadedEditions,
+  );
+  const wordLanguage = settings.quran.wordMeanings;
+  const { words, loading, failed } = useWords(
+    `by_juz/${juz.number}`,
+    mushaf ? "off" : wordLanguage,
+  );
 
-  // A juz restarts ayah numbering at every surah, so an anchor has to be
-  // matched against the ayah numbers actually present rather than assumed to
-  // be an offset.
   const findIndexForAnchor = useCallback(
-    (ayahNumber: number) =>
-      juz.ayahs.findIndex((a) => a.numberInSurah === ayahNumber),
+    (anchor: string) => juz.ayahs.findIndex((a) => ayahAnchor(a) === anchor),
     [juz.ayahs],
   );
 
   const pageSize = mushaf ? PAGE_SIZE.mushaf : PAGE_SIZE.study;
-  const paged = useAyahPagination(juz.ayahs, pageSize, findIndexForAnchor);
+  const paged = useAyahPagination(ayahs, pageSize, findIndexForAnchor);
 
   const goToIndex = paged.goToIndex;
 
@@ -108,7 +130,7 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
     const ayah = juz.ayahs[activeIndex];
     if (!ayah) return;
     document
-      .getElementById(`ayah-${ayah.numberInSurah}`)
+      .getElementById(ayahAnchor(ayah))
       ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [activeIndex, playing, juz.ayahs, paged.page]);
 
@@ -123,11 +145,12 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
           .filter((e) => e.isIntersecting)
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (!visible) return;
-        const ayah = Number(visible.target.id.replace("ayah-", ""));
-        if (!Number.isFinite(ayah)) return;
+        const [, surah, ayah] = visible.target.id.split("-").map(Number);
+        if (!surah || !ayah) return;
         setLastRead({
           kind: "juz",
           number: juz.number,
+          surah,
           ayah,
           label: `Juz ${juz.number}`,
         });
@@ -166,7 +189,7 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
           <p className="mt-1 text-xs text-ink-faint">{juz.ayahs.length} ayahs</p>
         </header>
 
-        <div className="mt-8 flex justify-center">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => playAt(0)}
@@ -177,6 +200,11 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
             </svg>
             Recite this para
           </button>
+          <PdfButton
+            title={`Para ${juz.number}`}
+            surahs={bySurah(ayahs, juz.surahs)}
+            editions={editions}
+          />
         </div>
 
         <GirihRule className="my-10" />
@@ -199,6 +227,11 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
           />
         ) : (
           <div className="flex flex-col gap-2">
+            {loading || failed ? (
+              <p role="status" className="mb-4 text-center text-xs text-ink-faint">
+                {t(failed ? "reader.wordsFailed" : "reader.wordsLoading")}
+              </p>
+            ) : null}
             {paged.items.map((ayah, pageIndex) => {
               const index = paged.offset + pageIndex;
               return (
@@ -240,6 +273,8 @@ export function JuzReader({ juz, previous, next }: JuzReaderProps) {
                   showEnglish={showEnglish}
                   showUrdu={showUrdu}
                   isPlaying={playing && activeIndex === index}
+                  words={words?.get(ayah.globalNumber)}
+                  wordLanguage={wordLanguage === "off" ? undefined : wordLanguage}
                   onPlay={() => {
                     if (activeIndex === index) togglePlay();
                     else playAt(index);

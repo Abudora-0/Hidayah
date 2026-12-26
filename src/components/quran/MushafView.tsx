@@ -2,10 +2,9 @@
 
 import { useMemo } from "react";
 
-import { AyahMarker } from "@/components/ornament/AyahMarker";
 import { GirihCorner } from "@/components/ornament/GirihCorner";
 import { GirihRule } from "@/components/ornament/GirihRule";
-import type { Ayah, JuzAyah } from "@/lib/quran";
+import { ayahAnchor, BISMILLAH, type Ayah, type JuzAyah } from "@/lib/quran";
 
 type MushafAyah = Ayah &
   Partial<
@@ -25,8 +24,6 @@ type MushafViewProps = {
   showSurahHeadings?: boolean;
 };
 
-const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
-
 type Run = {
   key: string;
   surahNumber?: number;
@@ -42,8 +39,8 @@ type Run = {
  * The study layout gives each ayah its own row, translation and row of
  * buttons, which suits studying a passage but makes reading any length feel
  * like working through flashcards. Here the Arabic runs together inside a
- * single flowing block the way a printed copy reads, with the rosette marking
- * each ending and everything else moved out of the flow behind a tap.
+ * single flowing block the way a printed copy reads, with the end mark of the
+ * IndoPak text closing each ayah and everything else behind a tap.
  *
  * Each ayah is still its own inline element rather than one concatenated
  * string, so recitation can highlight the current one and anchors still work.
@@ -163,7 +160,7 @@ export function MushafView({
                 return (
                   <span
                     key={ayah.globalNumber}
-                    id={`ayah-${ayah.numberInSurah}`}
+                    id={ayahAnchor(ayah)}
                     role="button"
                     tabIndex={0}
                     onClick={() => onSelect(ayah)}
@@ -174,19 +171,10 @@ export function MushafView({
                       }
                     }}
                     aria-label={`Ayah ${ayah.numberInSurah}`}
-                    className={`scroll-mt-24 cursor-pointer rounded-[6px] transition-colors duration-500 ${
-                      isActive
-                        ? "bg-gold/15 text-gold-ink"
-                        : "hover:bg-surface-2/70 focus-visible:bg-surface-2"
-                    }`}
+                    data-active={isActive}
+                    className="hd-verse scroll-mt-24"
                   >
-                    {ayah.arabic}
-                    <AyahMarker
-                      number={ayah.numberInSurah}
-                      size={arabicSize * 1.2}
-                      active={isActive}
-                      className="mx-1.5 align-middle"
-                    />
+                    {ayah.arabic}{" "}
                   </span>
                 );
               })}

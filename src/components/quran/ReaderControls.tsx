@@ -13,6 +13,7 @@ import {
   type Settings,
 } from "@/lib/settings";
 import { useLanguage } from "@/lib/i18n";
+import { LANGUAGES, LANGUAGE_LABELS } from "@/lib/i18n-shared";
 
 export function ReaderControls({ settings }: { settings: Settings }) {
   const { t } = useLanguage();
@@ -83,6 +84,38 @@ export function ReaderControls({ settings }: { settings: Settings }) {
               </button>
             ))}
           </div>
+
+          {settings.quran.readingMode === "study" ? (
+            <>
+              <div className="hd-rule my-4" />
+
+              <p className="text-[0.62rem] uppercase tracking-[0.26em] text-ink-faint">
+                {t("reader.words")}
+              </p>
+              <div
+                className="mt-3 grid grid-cols-3 gap-1.5"
+                role="group"
+                aria-label={t("reader.words")}
+              >
+                {(["off", ...LANGUAGES] as const).map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => patchQuran({ wordMeanings: value })}
+                    aria-pressed={settings.quran.wordMeanings === value}
+                    className={`rounded-[10px] border px-3 py-2 text-sm text-ink transition-all duration-250 ${
+                      settings.quran.wordMeanings === value
+                        ? "border-gold bg-surface-2"
+                        : "border-line hover:border-line-strong"
+                    }`}
+                  >
+                    {value === "off" ? t("reader.wordsOff") : LANGUAGE_LABELS[value].native}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[0.66rem] text-ink-faint">{t("reader.wordsHint")}</p>
+            </>
+          ) : null}
 
           <div className="hd-rule my-4" />
 

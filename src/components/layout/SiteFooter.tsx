@@ -9,6 +9,8 @@ const BROWSE = [
   { label: "Prayer times", href: "/" },
   { label: "Quran", href: "/quran" },
   { label: "Search", href: "/quran/search" },
+  { label: "Hadith", href: "/hadith" },
+  { label: "Guide", href: "/guide" },
   { label: "Calendar", href: "/calendar" },
   { label: "Tasbih", href: "/tasbih" },
   { label: "Settings", href: "/settings" },
@@ -16,9 +18,12 @@ const BROWSE = [
 
 const SOURCES = [
   { label: "Aladhan", note: "Prayer times", href: "https://aladhan.com" },
-  { label: "Al Quran Cloud", note: "Quran text", href: "https://alquran.cloud" },
-  { label: "Quran.com", note: "Tafsir", href: "https://quran.com" },
+  { label: "Quran.com", note: "Arabic text, surah introductions", href: "https://quran.com" },
+  { label: "Al Quran Cloud", note: "Translations", href: "https://alquran.cloud" },
+  { label: "Tafsir API", note: "Tafsir", href: "https://github.com/spa5k/tafsir_api" },
+  { label: "Hadith API", note: "Hadith", href: "https://github.com/fawazahmed0/hadith-api" },
   { label: "Islamic Network", note: "Recitation", href: "https://islamic.network" },
+  { label: "Hisn al Muslim", note: "Dua recordings", href: "https://www.hisnmuslim.com" },
 ];
 
 export function SiteFooter() {
@@ -80,7 +85,11 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="hd-rule mt-8" />
+        <p className="mt-8 text-xs leading-relaxed text-ink-dim">
+          {t("footer.disclaimer")}
+        </p>
+
+        <div className="hd-rule mt-5" />
 
         <div className="mt-5 flex flex-col items-center justify-between gap-3 sm:flex-row">
           <p className="text-xs text-ink-faint">

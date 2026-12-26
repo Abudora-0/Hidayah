@@ -36,8 +36,8 @@ type Paged<T> = {
 export function useAyahPagination<T>(
   items: T[],
   pageSize: number,
-  /** Maps an ayah number from the URL hash onto its index in the list. */
-  findIndexForAnchor?: (ayahNumber: number) => number,
+  /** Maps a verse anchor from the URL hash onto its index in the list. */
+  findIndexForAnchor?: (anchor: string) => number,
 ): Paged<T> {
   const pageCount = Math.max(1, Math.ceil(items.length / pageSize));
 
@@ -57,10 +57,10 @@ export function useAyahPagination<T>(
   // page to draw. It is applied on a later tick instead, which also gives the
   // chosen page time to render before anything tries to scroll to it.
   useEffect(() => {
-    const match = /^#ayah-(\d+)$/.exec(window.location.hash);
+    const match = /^#(ayah-\d+(?:-\d+)?)$/.exec(window.location.hash);
     if (!match || !findIndexForAnchor) return;
 
-    const index = findIndexForAnchor(Number(match[1]));
+    const index = findIndexForAnchor(match[1]);
     if (index < 0) return;
 
     let scrollTimer = 0;
@@ -68,7 +68,7 @@ export function useAyahPagination<T>(
       setPageState(Math.floor(index / pageSize));
       scrollTimer = window.setTimeout(() => {
         document
-          .getElementById(`ayah-${match[1]}`)
+          .getElementById(match[1])
           ?.scrollIntoView({ block: "center" });
       }, 120);
     }, 0);

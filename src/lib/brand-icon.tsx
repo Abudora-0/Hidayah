@@ -5,39 +5,27 @@ export const BRAND_GOLD = "#d4af37";
 export const BRAND_GOLD_SOFT = "#e9d08a";
 
 /**
- * The girih mark, built from plain elements rather than SVG.
- *
- * Icons are rendered through Satori, which only implements a subset of CSS and
- * does not handle arbitrary SVG. Two overlapping squares, one rotated, produce
- * the same eight pointed interlace as the real logo.
- *
- * The mark occupies the middle 46 percent, which sits inside the safe area a
- * maskable icon needs, so the same art works for both purposes.
+ * The girih star, solid rather than outlined so it stays legible on a home
+ * screen. Built from plain elements because Satori does not handle arbitrary
+ * SVG. It matches src/app/icon.svg, and at 56 percent of the frame it stays
+ * inside the safe area a maskable icon needs.
  */
 export function BrandIcon({
   size,
   rounded = false,
-  plate = true,
 }: {
   size: number;
   rounded?: boolean;
-  /**
-   * Draw the solid background. Off for the browser tab icon, so the mark sits
-   * on whatever the tab strip uses.
-   *
-   * It has to stay on for the Apple touch icon and the maskable icon: iOS
-   * composites a transparent touch icon onto black, and a maskable icon is
-   * required to fill its safe area edge to edge.
-   */
-  plate?: boolean;
 }): ReactElement {
-  // With a plate the mark sits inside the maskable safe area. Without one
-  // there is no plate to carry visual mass, so it fills more of the frame or
-  // it reads as a speck in a tab strip.
-  const fill = plate ? 0.46 : 0.74;
-  const square = Math.round(size * fill);
-  const stroke = Math.max(2, Math.round(size * (plate ? 0.055 : 0.08)));
-  const dot = Math.max(3, Math.round(size * (plate ? 0.1 : 0.15)));
+  const square = Math.round(size * 0.42);
+  const hole = Math.round(size * 0.22);
+  const dot = Math.round(size * 0.1);
+
+  const layer = (width: number, style: React.CSSProperties) => (
+    <div
+      style={{ position: "absolute", width, height: width, ...style }}
+    />
+  );
 
   return (
     <div
@@ -48,36 +36,14 @@ export function BrandIcon({
         alignItems: "center",
         justifyContent: "center",
         position: "relative",
-        background: plate ? BRAND_BACKGROUND : "transparent",
-        borderRadius: rounded && plate ? size * 0.22 : 0,
+        background: BRAND_BACKGROUND,
+        borderRadius: rounded ? size * 0.22 : 0,
       }}
     >
-      <div
-        style={{
-          position: "absolute",
-          width: square,
-          height: square,
-          border: `${stroke}px solid ${BRAND_GOLD}`,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          width: square,
-          height: square,
-          border: `${stroke}px solid ${BRAND_GOLD}`,
-          transform: "rotate(45deg)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          width: dot,
-          height: dot,
-          borderRadius: dot,
-          background: BRAND_GOLD_SOFT,
-        }}
-      />
+      {layer(square, { background: BRAND_GOLD })}
+      {layer(square, { background: BRAND_GOLD, transform: "rotate(45deg)" })}
+      {layer(hole, { background: BRAND_BACKGROUND, borderRadius: hole })}
+      {layer(dot, { background: BRAND_GOLD_SOFT, borderRadius: dot })}
     </div>
   );
 }

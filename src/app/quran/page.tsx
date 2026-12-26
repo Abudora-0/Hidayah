@@ -32,7 +32,7 @@ export default async function QuranPage({
             القرآن الكريم
           </p>
           <p className="mt-4 max-w-lg text-sm leading-relaxed text-ink-dim">
-            114 surahs in the Uthmani script, with translation in English and
+            114 surahs in the IndoPak script, with translation in English and
             Urdu, tafsir, and recitation from seven reciters.
           </p>
         </header>

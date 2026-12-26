@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   ayahAudioUrl,
-  stripLeadingBismillah,
+  copyableArabic,
   withoutDiacritics,
 } from "../quran";
 
@@ -22,33 +22,14 @@ describe("withoutDiacritics", () => {
   });
 });
 
-describe("stripLeadingBismillah", () => {
-  it("removes the bismillah prefixed to the first ayah of a surah", () => {
-    // This is the shape the Arabic edition actually returns for Al Ikhlas.
-    const raw = `${BISMILLAH} قُلْ هُوَ ٱللَّهُ أَحَدٌ`;
-    expect(stripLeadingBismillah(raw)).toBe("قُلْ هُوَ ٱللَّهُ أَحَدٌ");
+describe("copyableArabic", () => {
+  it("drops the end mark and the font only numbering glyph", () => {
+    const verse = "قُلْ هُوَ اللّٰهُ اَحَدٌ \u06df\u06da\uf500";
+    expect(copyableArabic(verse)).toBe("قُلْ هُوَ اللّٰهُ اَحَدٌ");
   });
 
-  it("consumes the trailing vowel mark rather than leaving it behind", () => {
-    // Regression guard. An earlier version cut one character short and left a
-    // stray kasra at the start of every first ayah.
-    const raw = `${BISMILLAH} الٓمٓ`;
-    const result = stripLeadingBismillah(raw);
-    expect(result).toBe("الٓمٓ");
-    expect(result.startsWith("ِ")).toBe(false);
-  });
-
-  it("leaves a verse alone when there is no bismillah, as in At Tawbah", () => {
-    const raw = "بَرَآءَةٌۭ مِّنَ ٱللَّهِ وَرَسُولِهِۦٓ";
-    expect(stripLeadingBismillah(raw)).toBe(raw);
-  });
-
-  it("returns nothing left over when the text is only the bismillah", () => {
-    expect(stripLeadingBismillah(BISMILLAH)).toBe("");
-  });
-
-  it("strips a leading byte order mark", () => {
-    expect(stripLeadingBismillah(`﻿${BISMILLAH} الٓمٓ`)).toBe("الٓمٓ");
+  it("leaves ordinary text alone", () => {
+    expect(copyableArabic(BISMILLAH)).toBe(BISMILLAH);
   });
 });
 

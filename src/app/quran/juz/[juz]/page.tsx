@@ -39,6 +39,7 @@ export default async function JuzPage({ params }: PageProps<"/quran/juz/[juz]">)
   return (
     <JuzReader
       juz={juz}
+      loadedEditions={PRELOADED}
       previous={number > 1 ? number - 1 : null}
       next={number < 30 ? number + 1 : null}
     />

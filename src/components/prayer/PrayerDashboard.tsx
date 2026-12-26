@@ -243,6 +243,20 @@ const OFFERINGS = [
     path: "M12 6.6C10.4 5.1 8.4 4.6 6 4.6v12.8c2.4 0 4.4.5 6 2 1.6-1.5 3.6-2 6-2V4.6c-2.4 0-4.4.5-6 2zM12 6.6v12.8",
   },
   {
+    key: "hadith",
+    name: "nav.hadith",
+    note: "welcome.hadithNote",
+    // A bound book with its clasp.
+    path: "M6 3.5h12v17H7.5A1.5 1.5 0 0 1 6 19zM6 18.5a1.5 1.5 0 0 1 1.5-1.5H18M9.5 8h5",
+  },
+  {
+    key: "guide",
+    name: "nav.guide",
+    note: "welcome.guideNote",
+    // A compass needle, for being shown the way.
+    path: "M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM15.5 8.5l-2 5-5 2 2-5z",
+  },
+  {
     key: "tasbih",
     name: "nav.tasbih",
     note: "welcome.tasbihNote",

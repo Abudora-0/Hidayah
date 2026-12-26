@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { GirihRule } from "@/components/ornament/GirihRule";
 import { SurahOpening } from "@/components/ornament/SurahOpening";
@@ -9,8 +9,10 @@ import { AudioPlayer } from "./AudioPlayer";
 import { AyahRow } from "./AyahRow";
 import { AyahSheet } from "./AyahSheet";
 import { MushafView } from "./MushafView";
+import { PdfButton } from "./PdfButton";
 import { ReaderControls } from "./ReaderControls";
 import { ReaderPager } from "./ReaderPager";
+import { SurahAbout } from "./SurahAbout";
 import { TafsirPanel } from "./TafsirPanel";
 import { updateSettings, useSettings } from "@/lib/settings";
 import { useLanguage } from "@/lib/i18n";
@@ -23,34 +25,22 @@ import {
 import { PAGE_SIZE, useAyahPagination } from "@/lib/pagination";
 import { useRecitation } from "@/lib/recitation";
 import { type Ayah, type Surah } from "@/lib/quran";
+import { useWords } from "@/lib/words";
+import type { SurahInfoByLanguage } from "@/lib/surah-info";
+import { useTranslations } from "@/lib/translations";
 
 type SurahReaderProps = {
   surah: Surah;
+  info: SurahInfoByLanguage;
   /** Editions the server already loaded, so we know what is missing. */
   loadedEditions: string[];
   previous: { number: number; name: string } | null;
   next: { number: number; name: string } | null;
 };
 
-type ExtraTranslations = Record<string, Record<number, string>>;
-
-/** Fetches one translation edition for a surah, straight from the open API. */
-async function fetchEdition(surahNumber: number, editionId: string) {
-  const res = await fetch(
-    `https://api.alquran.cloud/v1/surah/${surahNumber}/${editionId}`,
-  );
-  if (!res.ok) throw new Error(`Edition unavailable (${res.status})`);
-  const body = (await res.json()) as {
-    data: { ayahs: { numberInSurah: number; text: string }[] };
-  };
-
-  const map: Record<number, string> = {};
-  for (const ayah of body.data.ayahs) map[ayah.numberInSurah] = ayah.text;
-  return map;
-}
-
 export function SurahReader({
   surah,
+  info,
   loadedEditions,
   previous,
   next,
@@ -58,73 +48,34 @@ export function SurahReader({
   const { t } = useLanguage();
   const settings = useSettings();
   const reading = useReading();
-  const [extra, setExtra] = useState<ExtraTranslations>({});
   const [tafsirAyah, setTafsirAyah] = useState<number | null>(null);
   const [sheetAyah, setSheetAyah] = useState<Ayah | null>(null);
 
   const { englishEdition, urduEdition, showEnglish, showUrdu, readingMode } =
     settings.quran;
   const mushaf = readingMode === "mushaf";
+  const wordLanguage = settings.quran.wordMeanings;
+  const { words, loading, failed } = useWords(
+    `by_chapter/${surah.number}`,
+    mushaf ? "off" : wordLanguage,
+  );
 
-  // Any edition the server did not preload is fetched on demand and merged in.
-  useEffect(() => {
-    const wanted: string[] = [];
-    if (showEnglish && !loadedEditions.includes(englishEdition)) {
-      wanted.push(englishEdition);
-    }
-    if (showUrdu && !loadedEditions.includes(urduEdition)) {
-      wanted.push(urduEdition);
-    }
-
-    const missing = wanted.filter((id) => !(id in extra));
-    if (missing.length === 0) return;
-
-    let cancelled = false;
-    Promise.all(
-      missing.map(async (id) => [id, await fetchEdition(surah.number, id)] as const),
-    )
-      .then((pairs) => {
-        if (cancelled) return;
-        setExtra((current) => {
-          const merged = { ...current };
-          for (const [id, map] of pairs) merged[id] = map;
-          return merged;
-        });
-      })
-      .catch(() => {
-        // The reader still shows Arabic and whatever else loaded.
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [
-    showEnglish,
-    showUrdu,
-    englishEdition,
-    urduEdition,
+  const editions = mushaf
+    ? []
+    : [showEnglish && englishEdition, showUrdu && urduEdition].filter(
+        (id) => typeof id === "string",
+      );
+  const ayahs = useTranslations(
+    `surah/${surah.number}`,
+    surah.ayahs,
+    editions,
     loadedEditions,
-    surah.number,
-    extra,
-  ]);
-
-  // Merge server loaded translations with anything fetched since.
-  const ayahs = useMemo(() => {
-    if (Object.keys(extra).length === 0) return surah.ayahs;
-    return surah.ayahs.map((ayah) => {
-      const translations = { ...ayah.translations };
-      for (const [id, map] of Object.entries(extra)) {
-        const text = map[ayah.numberInSurah];
-        if (text) translations[id] = text;
-      }
-      return { ...ayah, translations };
-    });
-  }, [surah.ayahs, extra]);
+  );
 
   // Ayahs are numbered from one within a surah, so an anchor maps straight
   // onto an index.
   const findIndexForAnchor = useCallback(
-    (ayahNumber: number) => ayahNumber - 1,
+    (anchor: string) => Number(anchor.replace("ayah-", "")) - 1,
     [],
   );
 
@@ -260,7 +211,9 @@ export function SurahReader({
           showBismillah={surah.hasBismillah && surah.number !== 1}
         />
 
-        <div className="mt-8 flex justify-center">
+        <SurahAbout info={info} />
+
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => playAyah(1)}
@@ -271,6 +224,18 @@ export function SurahReader({
             </svg>
             {t("quran.reciteSurah")}
           </button>
+          <PdfButton
+            title={`Surah ${surah.englishName}`}
+            surahs={[
+              {
+                number: surah.number,
+                arabicName: surah.arabicName,
+                englishName: surah.englishName,
+                ayahs,
+              },
+            ]}
+            editions={editions}
+          />
         </div>
 
         <GirihRule className="my-10" />
@@ -296,6 +261,11 @@ export function SurahReader({
             />
           ) : (
             <div className="flex flex-col gap-2">
+              {loading || failed ? (
+                <p role="status" className="mb-4 text-center text-xs text-ink-faint">
+                  {t(failed ? "reader.wordsFailed" : "reader.wordsLoading")}
+                </p>
+              ) : null}
               {paged.items.map((ayah) => (
                 <AyahRow
                   key={ayah.numberInSurah}
@@ -307,6 +277,8 @@ export function SurahReader({
                   showEnglish={showEnglish}
                   showUrdu={showUrdu}
                   isPlaying={playing && activeAyah === ayah.numberInSurah}
+                  words={words?.get(ayah.globalNumber)}
+                  wordLanguage={wordLanguage === "off" ? undefined : wordLanguage}
                   onPlay={() => {
                     if (activeAyah === ayah.numberInSurah) togglePlay();
                     else playAyah(ayah.numberInSurah);

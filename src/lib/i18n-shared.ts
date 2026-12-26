@@ -8,6 +8,9 @@ export const LANGUAGES = ["en", "ur"] as const;
 
 export type Language = (typeof LANGUAGES)[number];
 
+/** A piece of content written in every interface language. */
+export type Localized = Record<Language, string>;
+
 export const DEFAULT_LANGUAGE: Language = "en";
 
 export const LANGUAGE_LABELS: Record<Language, { name: string; native: string }> = {

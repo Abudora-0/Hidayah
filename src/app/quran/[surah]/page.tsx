@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { SurahReader } from "@/components/quran/SurahReader";
 import { DEFAULT_ENGLISH, DEFAULT_URDU } from "@/data/editions";
 import { fetchSurah, fetchSurahList } from "@/lib/quran";
+import { fetchSurahInfo } from "@/lib/surah-info";
 
 const PRELOADED = [DEFAULT_ENGLISH, DEFAULT_URDU];
 
@@ -45,9 +46,10 @@ export default async function SurahPage({ params }: PageProps<"/quran/[surah]">)
   const number = parseSurahNumber(raw);
   if (!number) notFound();
 
-  const [surah, list] = await Promise.all([
+  const [surah, list, info] = await Promise.all([
     fetchSurah(number, PRELOADED),
     fetchSurahList(),
+    fetchSurahInfo(number),
   ]);
 
   const previous =
@@ -60,6 +62,7 @@ export default async function SurahPage({ params }: PageProps<"/quran/[surah]">)
   return (
     <SurahReader
       surah={surah}
+      info={info}
       loadedEditions={PRELOADED}
       previous={previous}
       next={next}

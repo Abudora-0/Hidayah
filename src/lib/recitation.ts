@@ -17,6 +17,45 @@ type Options = {
   onIndexChange?: (index: number) => void;
 };
 
+// One clip sequence plays at a time, and any recitation makes way for it.
+const CLIP_STARTED = "hidayah:clip-started";
+let clipAudio: HTMLAudioElement | null = null;
+let clipDone: (() => void) | null = null;
+let clipRun = 0;
+
+export function stopClips() {
+  clipRun++;
+  clipAudio?.pause();
+  clipDone?.();
+  clipDone = null;
+}
+
+/** Returns a stop for these clips that leaves any later ones alone. */
+export function playClips(urls: string[], onDone?: () => void) {
+  stopClips();
+  window.dispatchEvent(new Event(CLIP_STARTED));
+
+  const run = clipRun;
+  const audio = (clipAudio ??= new Audio());
+  let index = 0;
+  // A clip that has been replaced must not stop its replacement.
+  const stop = () => {
+    if (run === clipRun) stopClips();
+  };
+  const next = () => {
+    if (index === urls.length) return stopClips();
+    audio.src = urls[index++];
+    audio.play().catch(stop);
+  };
+
+  clipDone = onDone ?? null;
+  audio.onended = next;
+  audio.onerror = stop;
+  next();
+
+  return stop;
+}
+
 export function formatSeconds(value: number) {
   if (!Number.isFinite(value) || value < 0) return "0:00";
   const minutes = Math.floor(value / 60);
@@ -74,6 +113,18 @@ export function useRecitation({
   const globalNumber = index === null ? undefined : globalNumberAt(index);
   const src = globalNumber ? ayahAudioUrl(reciterId, globalNumber) : undefined;
 
+  useEffect(() => {
+    function pause() {
+      setPlaying(false);
+    }
+    window.addEventListener(CLIP_STARTED, pause);
+    return () => window.removeEventListener(CLIP_STARTED, pause);
+  }, []);
+
+  useEffect(() => {
+    if (playing) stopClips();
+  }, [playing]);
+
   /* ---------------------------------------------------------------- source */
 
   useEffect(() => {
@@ -82,8 +133,8 @@ export function useRecitation({
 
     // No load() here. It aborts the play() below, and the resulting rejection
     // was being read as a failure and used to stop the recitation.
-    audio.src = src;
-    audio.playbackRate = rate;
+    // onEnded may have started this file already.
+    if (audio.src !== src) audio.src = src;
 
     if (!playingRef.current) return;
 
@@ -94,7 +145,7 @@ export function useRecitation({
       if (error?.name === "AbortError") return;
       setPlaying(false);
     });
-  }, [src, rate]);
+  }, [src]);
 
   /* --------------------------------------------------------------- preload */
 
@@ -131,7 +182,10 @@ export function useRecitation({
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (audio) audio.playbackRate = rate;
+    if (!audio) return;
+    // A new source takes its speed from the default.
+    audio.defaultPlaybackRate = rate;
+    audio.playbackRate = rate;
   }, [rate]);
 
   /* -------------------------------------------------------------- progress */
@@ -203,14 +257,20 @@ export function useRecitation({
       return;
     }
 
-    // Straight into the next ayah. This is what makes a whole surah play
-    // through without anyone pressing next.
-    if (index !== null && index < count - 1) {
-      goTo(index + 1);
-    } else {
+    if (index === null || index >= count - 1) {
       setPlaying(false);
+      return;
     }
-  }, [repeat, index, count, goTo]);
+
+    // Straight into the next ayah, started from inside this event rather than
+    // after a render, which a locked phone or a hidden tab may put off.
+    const next = globalNumberAt(index + 1);
+    if (audio && next) {
+      audio.src = ayahAudioUrl(reciterId, next);
+      audio.play().catch(() => undefined);
+    }
+    goTo(index + 1);
+  }, [repeat, index, count, goTo, globalNumberAt, reciterId]);
 
   const seek = useCallback((fraction: number) => {
     const audio = audioRef.current;

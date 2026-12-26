@@ -138,11 +138,12 @@
   --color-gold-ink: var(--gold-ink);
   --color-on-gold: var(--on-gold);
 
-  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-nastaliq), var(--font-body), ui-sans-serif, system-ui,
+    sans-serif;
   --font-kufi: var(--font-display), Georgia, serif;
   --font-wordmark: var(--font-marcellus), Georgia, serif;
-  --font-quran: var(--font-uthmani), Georgia, serif;
-  --font-urdu: var(--font-nastaliq), serif;
+  --font-quran: var(--font-indopak), var(--font-nastaliq), serif;
+  --font-urdu: var(--font-nastaliq), var(--font-indopak), serif;
 }
 
 /* ==========================================================================
@@ -176,7 +177,7 @@ html {
 body {
   background-color: var(--s0);
   color: var(--ink);
-  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -188,8 +189,7 @@ body {
    frame by applyThemeChoice in src/lib/theme.ts. */
 
 ::selection {
-  background-color: var(--gold);
-  color: var(--on-gold);
+  background-color: color-mix(in srgb, var(--gold) 32%, transparent);
 }
 
 /* ==========================================================================
@@ -482,17 +482,54 @@ select:hover {
    ========================================================================== */
 
 .font-quran {
-  font-family: var(--font-uthmani), Georgia, serif;
-  line-height: 2.15;
+  font-family: var(--font-indopak), var(--font-nastaliq), serif;
+  line-height: 2.2;
 }
 
 .font-urdu {
-  font-family: var(--font-nastaliq), serif;
-  line-height: 2.7;
+  font-family: var(--font-nastaliq), var(--font-indopak), serif;
+  line-height: 2.3;
 }
 
 .font-kufi {
   font-family: var(--font-display), Georgia, serif;
+}
+
+/* With the interface in Urdu, headings and labels use the Urdu face too.
+   Letter spacing has to go, it breaks the joins between Arabic letters. */
+:lang(ur) {
+  font-family: var(--font-nastaliq), var(--font-body), sans-serif;
+  letter-spacing: normal !important;
+}
+
+.font-quran:lang(ur) {
+  font-family: var(--font-indopak), var(--font-nastaliq), serif;
+}
+
+/* A verse in continuous reading. The tint is a band behind the letters on
+   each line rather than the full inline box, which in this script is tall
+   enough for neighbouring lines to stack into one ragged block. */
+.hd-verse {
+  --tint: transparent;
+  cursor: pointer;
+  background-image: linear-gradient(
+    transparent 20%,
+    var(--tint) 20%,
+    var(--tint) 90%,
+    transparent 90%
+  );
+  border-radius: 8px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.hd-verse:hover,
+.hd-verse:focus-visible {
+  --tint: color-mix(in srgb, var(--gold) 9%, transparent);
+}
+
+.hd-verse[data-active="true"] {
+  --tint: color-mix(in srgb, var(--gold) 20%, transparent);
 }
 
 /* ==========================================================================
@@ -537,15 +574,6 @@ select:hover {
   50% {
     opacity: 1;
     transform: scale(1.04);
-  }
-}
-
-/* The ring that turns around a verse while it is being recited. Geometry in
-   motion, which suits an ornament built from geometry, rather than the throb
-   this replaced. */
-@keyframes hd-turn {
-  to {
-    transform: rotate(360deg);
   }
 }
 
@@ -598,14 +626,6 @@ select:hover {
 
 .hd-breathe {
   animation: hd-breathe 3.4s ease-in-out infinite;
-}
-
-.hd-turn {
-  /* SVG needs both of these before a CSS rotation happens about the shape's
-     own centre rather than the origin of the user space. */
-  transform-box: view-box;
-  transform-origin: center;
-  animation: hd-turn 7s linear infinite;
 }
 
 .hd-spin-slow {
@@ -844,5 +864,40 @@ select:hover {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* The sheet PdfButton prints. Off screen it is laid out, so its fonts load,
+   but takes no room. */
+.hd-print {
+  position: absolute;
+  top: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+@media print {
+  @page {
+    margin: 15mm 14mm;
+  }
+
+  html:has(.hd-print),
+  body:has(> .hd-print) {
+    display: block;
+    color-scheme: light;
+    background: #fff;
+  }
+
+  body:has(> .hd-print) > :not(.hd-print) {
+    display: none !important;
+  }
+
+  .hd-print {
+    position: static;
+    height: auto;
+    overflow: visible;
+    visibility: visible;
+    color: #111;
   }
 }

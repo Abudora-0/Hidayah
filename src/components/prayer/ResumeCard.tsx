@@ -19,7 +19,7 @@ export function ResumeCard({ className }: { className?: string }) {
 
   const href =
     lastRead.kind === "juz"
-      ? `/quran/juz/${lastRead.number}#ayah-${lastRead.ayah}`
+      ? `/quran/juz/${lastRead.number}#ayah-${lastRead.surah}-${lastRead.ayah}`
       : `/quran/${lastRead.number}#ayah-${lastRead.ayah}`;
 
   return (

@@ -12,6 +12,8 @@ import { useLanguage } from "@/lib/i18n";
 const NAV = [
   { href: "/", key: "nav.prayer", arabic: "الصلاة" },
   { href: "/quran", key: "nav.quran", arabic: "القرآن" },
+  { href: "/hadith", key: "nav.hadith", arabic: "الحديث" },
+  { href: "/guide", key: "nav.guide", arabic: "الدليل" },
   { href: "/calendar", key: "nav.calendar", arabic: "التقويم" },
   { href: "/tasbih", key: "nav.tasbih", arabic: "تسبيح" },
   { href: "/settings", key: "nav.settings", arabic: "الإعدادات" },
@@ -56,7 +58,7 @@ export function SiteHeader() {
           <Wordmark size={19} />
         </Link>
 
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {NAV.map((item) => {
             const active = isActive(item.href);
             return (
@@ -64,7 +66,7 @@ export function SiteHeader() {
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`group relative rounded-full px-4 py-2 text-sm transition-colors duration-300 ${
+                className={`group relative rounded-full px-3 py-2 text-sm xl:px-4 transition-colors duration-300 ${
                   active ? "text-gold-ink" : "text-ink-dim hover:text-ink"
                 }`}
               >
@@ -88,7 +90,7 @@ export function SiteHeader() {
             onClick={() => setMenuOpen((v) => !v)}
             aria-expanded={menuOpen}
             aria-label={t("nav.openMenu")}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-line transition-colors duration-300 hover:border-gold md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line transition-colors duration-300 hover:border-gold lg:hidden"
           >
             <span className="relative block h-3 w-4">
               <span
@@ -112,7 +114,7 @@ export function SiteHeader() {
       </div>
 
       {menuOpen ? (
-        <nav className="hd-fade-up border-t border-line bg-surface-1 md:hidden">
+        <nav className="hd-fade-up border-t border-line bg-surface-1 lg:hidden">
           <ul className="mx-auto flex w-full max-w-6xl flex-col px-4 py-2 sm:px-6">
             {NAV.map((item) => (
               <li key={item.href}>
@@ -124,7 +126,7 @@ export function SiteHeader() {
                   }`}
                 >
                   {t(item.key)}
-                  <span dir="rtl" lang="ar" className="font-kufi text-ink-faint">
+                  <span dir="rtl" lang="ar" className="font-quran text-ink-faint">
                     {item.arabic}
                   </span>
                 </Link>

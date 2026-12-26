@@ -8,6 +8,8 @@ export type LastRead = {
   kind: "surah" | "juz";
   /** Surah number, or juz number when kind is juz. */
   number: number;
+  /** Which surah the ayah is in, when reading by juz. */
+  surah?: number;
   ayah: number;
   /** Shown on the resume card, so it does not have to be looked up again. */
   label: string;
@@ -102,6 +104,7 @@ export function setLastRead(entry: Omit<LastRead, "at">) {
     previous &&
     previous.kind === entry.kind &&
     previous.number === entry.number &&
+    previous.surah === entry.surah &&
     previous.ayah === entry.ayah
   ) {
     return;

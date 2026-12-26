@@ -1,11 +1,6 @@
 import type { Metadata, Viewport } from "next";
-import {
-  Amiri_Quran,
-  Manrope,
-  Marcellus,
-  Noto_Nastaliq_Urdu,
-  Reem_Kufi,
-} from "next/font/google";
+import { Manrope, Marcellus, Reem_Kufi } from "next/font/google";
+import localFont from "next/font/local";
 
 import { LanguageEffect } from "@/components/ui/LanguageSwitcher";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -37,17 +32,31 @@ const display = Reem_Kufi({
   display: "swap",
 });
 
-const uthmani = Amiri_Quran({
-  variable: "--font-uthmani",
-  subsets: ["arabic"],
-  weight: "400",
+// Self hosted so every reader sees them, installed on their device or not.
+const indopak = localFont({
+  src: "./fonts/indopak-nastaleeq.woff2",
+  variable: "--font-indopak",
   display: "swap",
+  adjustFontFallback: false,
 });
 
-const nastaliq = Noto_Nastaliq_Urdu({
+// The unicode range covers Arabic script only, which lets this face sit first
+// in a stack without taking over Latin text. It is also a large file, so the
+// range keeps it from downloading on pages that never show Urdu.
+const nastaliq = localFont({
+  src: "./fonts/jameel-noori-nastaleeq.woff2",
   variable: "--font-nastaliq",
-  subsets: ["arabic"],
   display: "swap",
+  preload: false,
+  adjustFontFallback: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFF",
+    },
+    { prop: "size-adjust", value: "120%" },
+  ],
 });
 
 export const metadata: Metadata = {
@@ -89,7 +98,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-theme={DEFAULT_THEME}
       data-mode={DEFAULT_MODE}
-      className={`${body.variable} ${wordmark.variable} ${display.variable} ${uthmani.variable} ${nastaliq.variable} h-full`}
+      className={`${body.variable} ${wordmark.variable} ${display.variable} ${indopak.variable} ${nastaliq.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

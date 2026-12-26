@@ -25,12 +25,11 @@ export async function GET(
     return new Response("Not found", { status: 404 });
   }
 
-  // The maskable variant keeps its plate, since a maskable icon must fill its
-  // safe area and a transparent one renders as a black tile on a home screen.
+  // A maskable icon must fill its whole square, since the device cuts the shape.
   const maskable = new URL(_request.url).searchParams.get("maskable") === "1";
 
   return new ImageResponse(
-    <BrandIcon size={dimension} plate={maskable} />,
+    <BrandIcon size={dimension} rounded={!maskable} />,
     { width: dimension, height: dimension },
   );
 }

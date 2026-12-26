@@ -1,5 +1,6 @@
 import { GirihRule } from "./GirihRule";
 import { Lattice } from "./Lattice";
+import { BISMILLAH } from "@/lib/quran";
 
 type SurahOpeningProps = {
   number: number;
@@ -11,8 +12,6 @@ type SurahOpeningProps = {
   /** At Tawbah is the one surah that does not open with the bismillah. */
   showBismillah?: boolean;
 };
-
-const BISMILLAH = "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ";
 
 /**
  * The unwan, the illuminated panel that opens a surah in a manuscript. The

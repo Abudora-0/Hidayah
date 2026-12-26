@@ -27,6 +27,8 @@ export type Settings = {
     showUrdu: boolean;
     englishEdition: string;
     urduEdition: string;
+    /** The language of the meaning under each word, in study mode. */
+    wordMeanings: Language | "off";
     reciter: string;
     tafsirEdition: string;
     arabicSize: number;
@@ -50,6 +52,7 @@ export const DEFAULT_SETTINGS: Settings = {
     showUrdu: false,
     englishEdition: "en.sahih",
     urduEdition: "ur.qadri",
+    wordMeanings: "off",
     reciter: "ar.alafasy",
     tafsirEdition: "en-tafisr-ibn-kathir",
     arabicSize: 30,
