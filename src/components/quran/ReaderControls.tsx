@@ -137,7 +137,7 @@ export function ReaderControls({ settings }: { settings: Settings }) {
               min={20}
               max={56}
               step={2}
-              label="Arabic reading size"
+              label="Reading size"
               suffix="px"
             />
           </div>

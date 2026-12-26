@@ -62,7 +62,6 @@ export const hajj: Guide = {
         },
         {
           title: t("Tawaf", "طواف"),
-          figure: "tawaf",
           body: t(
             "In wudu, circle the Kaaba seven times, anticlockwise, beginning and ending at the Black Stone. Men keep the right shoulder uncovered for all seven and walk briskly in the first three. Say any dhikr, and between the Yemeni Corner and the Black Stone say this.",
             "باوضو ہو کر حجر اسود سے شروع کر کے کعبے کے گرد سات چکر گھڑی کی الٹی سمت لگائیں۔ مرد ساتوں چکروں میں دایاں کندھا کھلا رکھیں اور پہلے تین چکروں میں تیز چلیں۔ جو ذکر چاہیں کریں، اور رکن یمانی اور حجر اسود کے درمیان یہ دعا پڑھیں۔",
@@ -89,7 +88,6 @@ export const hajj: Guide = {
         },
         {
           title: t("Sai between Safa and Marwah", "صفا و مروہ کی سعی"),
-          figure: "sai",
           body: t(
             "Begin at Safa, face the Kaaba, say the words below and make your own dua. Walk to Marwah (men jog between the green lights) and do the same there. Safa to Marwah counts as one; seven ends at Marwah.",
             "صفا سے شروع کریں، کعبے کی طرف رخ کر کے یہ کلمات پڑھیں اور دعا مانگیں۔ مروہ تک چلیں (مرد سبز بتیوں کے درمیان دوڑیں) اور وہاں بھی یہی کریں۔ صفا سے مروہ ایک چکر ہے؛ سات چکر مروہ پر ختم ہوتے ہیں۔",

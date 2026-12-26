@@ -134,7 +134,6 @@ export const janazah: Guide = {
       steps: [
         {
           title: t("First takbir: praise", "پہلی تکبیر: ثنا"),
-          figure: "takbir",
           body: t("Intend, raise your hands with the takbir, fold them and recite.", "نیت کریں، تکبیر کے ساتھ ہاتھ اٹھائیں، باندھیں اور ثنا پڑھیں۔"),
           recite: [
             {

@@ -70,6 +70,11 @@ function AyahRowInner({
   const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
 
+  // Translations follow the Arabic size, but never shrink far enough to make
+  // Nastaliq unreadable.
+  const scale = Math.max(0.9, arabicSize / 30);
+  const textSize = (rem: number) => ({ fontSize: `${rem * scale}rem` });
+
   async function copy() {
     const parts = [copyableArabic(ayah.arabic)];
     if (showEnglish && ayah.translations[englishEdition]) {
@@ -121,9 +126,10 @@ function AyahRowInner({
                     <span
                       lang={wordLanguage}
                       dir={LANGUAGE_DIRECTION[wordLanguage]}
-                      className={`mt-1 max-w-36 text-center text-gold-ink ${
-                        wordLanguage === "ur" ? "font-urdu text-sm" : "text-xs"
+                      className={`mt-1 max-w-[10em] text-center text-gold-ink ${
+                        wordLanguage === "ur" ? "font-urdu" : ""
                       }`}
+                      style={textSize(wordLanguage === "ur" ? 0.9 : 0.78)}
                     >
                       {word.meaning}
                     </span>
@@ -143,7 +149,7 @@ function AyahRowInner({
           )}
 
           {showEnglish && ayah.translations[englishEdition] ? (
-            <p className="mt-5 text-[0.95rem] leading-relaxed text-ink-dim">
+            <p className="mt-5 leading-relaxed text-ink-dim" style={textSize(0.95)}>
               {ayah.translations[englishEdition]}
             </p>
           ) : null}
@@ -152,7 +158,8 @@ function AyahRowInner({
             <p
               dir="rtl"
               lang="ur"
-              className="font-urdu mt-5 text-[1.05rem] text-ink-dim"
+              className="font-urdu mt-5 text-ink-dim"
+              style={textSize(1.05)}
             >
               {ayah.translations[urduEdition]}
             </p>

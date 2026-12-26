@@ -16,7 +16,7 @@ step by step guides to the basics of Muslim life.
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![Tests](https://img.shields.io/badge/tests-45%20passing-1F6B53?style=flat-square&logo=vitest&logoColor=white)](#testing)
-[![Contrast](https://img.shields.io/badge/WCAG%20AA-66%20checks-1F6B53?style=flat-square)](#contrast)
+[![Contrast](https://img.shields.io/badge/WCAG%20AA-90%20checks-1F6B53?style=flat-square)](#contrast)
 [![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8?style=flat-square&logo=pwa&logoColor=white)](#the-prayer-alarm)
 [![Deploy on Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/new)
 
@@ -28,8 +28,7 @@ step by step guides to the basics of Muslim life.
 
 Hidayah follows the Hanafi method where the schools of law differ. It was put
 together with care, but there may still be mistakes in the code or in the
-content: a translation, a transliteration, a drawing, a recording or a
-calculated time. Use it as a reference and check anything that matters with a
+content: a translation, a transliteration, a recording or a calculated time. Use it as a reference and check anything that matters with a
 scholar you trust. Nothing in it is a fatwa.
 
 If you find a mistake, please [open an issue](https://github.com/Abudora-0/Hidayah/issues).
@@ -70,7 +69,7 @@ If you find a mistake, please [open an issue](https://github.com/Abudora-0/Hiday
 | Quran | All 114 surahs in the IndoPak script, with ten English and eight Urdu translations and an introduction to each surah. |
 | Surah or para | Read one surah, or any of the thirty paras straight across surah boundaries. Pick up where you stopped and bookmark any ayah. |
 | Two reading modes | Study sets out each ayah with its translation. Mushaf runs the Arabic together as a printed copy does, with everything else behind a tap. |
-| Word by word | In study mode, put the English or Urdu meaning under each word. Tap a word to hear it. |
+| Word by word | In study mode, put the English or Urdu meaning under each word. Tap a word to hear it. The meanings and translations grow with the reading size. |
 | Recitation | Seven reciters, repeat, and a highlight on the ayah being read. A para plays on from one surah into the next. |
 | Save as PDF | Save a surah or a whole para through your browser's print window, in the same Arabic font, to read offline. |
 | Tafsir | Commentary on each ayah in English and Urdu, including Ibn Kathir and Bayan ul Quran. |
@@ -84,11 +83,11 @@ kalimas, wudu, ghusl, tayammum, how to pray, the short surahs recited in
 prayer, the Friday, Eid, travel and funeral prayers, fasting, Zakat, Hajj and
 everyday duas.
 
-Drawings show the prayer postures, the steps of wudu and tayammum, tawaf and
-sai. Surahs play verse by verse, and most duas and kalimas have a recording so
-you can check your pronunciation. Where no recording matches the words on
-screen, such as Dua al Qunut and the sixth kalima, the page leaves it out
-rather than play different words.
+The instructions are written out, without pictures, so that no drawing can
+teach a posture or a step wrongly. Surahs play verse by verse, and most duas
+and kalimas have a recording so you can check your pronunciation. Where no
+recording matches the words on screen, such as Dua al Qunut and the sixth
+kalima, the page leaves it out rather than play different words.
 
 The site has three themes (Emerald, Lapis and Ink), each in dark and light.
 Prayer times are calculated on your device. The Quran pages are not stored for
@@ -278,7 +277,7 @@ src/
     prayer/               countdown, timeline, Qibla, alarm
     quran/                surah index, reader, audio, tafsir, PDF
     hadith/               book and chapter lists, reader, search
-    guide/                guide pages, drawings and the passage player
+    guide/                guide pages and the passage player
     calendar/             the Hijri month grid
     settings/             preferences and the Aladhan check
     tasbih/               the dhikr counter
@@ -343,7 +342,7 @@ This script checks every colour pairing the interface uses against WCAG AA,
 
 On its first run it found hint text between 3.1 and 4.5 against its background
 in every theme, and one theme whose dark gold needed light text on gold fills
-while the other five needed dark. All 66 pairings pass now.
+while the other five needed dark. All 90 pairings pass now.
 
 ## Deployment
 

@@ -28,33 +28,8 @@ export type Recitation = {
 /** Quran text is loaded from the reader's source rather than retyped here. */
 export type Passage = { surah: number; from?: number; to?: number };
 
-/** The drawings in GuideFigure. */
-export type FigureName =
-  | "takbir"
-  | "qiyam"
-  | "qawmah"
-  | "ruku"
-  | "sajdah"
-  | "sitting"
-  | "tashahhud"
-  | "salam"
-  | "hands"
-  | "mouth"
-  | "nose"
-  | "face"
-  | "arms"
-  | "head-wipe"
-  | "feet"
-  | "pour"
-  | "body"
-  | "strike"
-  | "wipe-arms"
-  | "tawaf"
-  | "sai";
-
 export type Step = {
   title: Localized;
-  figure?: FigureName;
   body?: Localized;
   recite?: Recitation[];
   passages?: Passage[];

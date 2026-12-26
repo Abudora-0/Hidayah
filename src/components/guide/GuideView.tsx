@@ -7,7 +7,6 @@ import { passageKey } from "@/data/guide";
 import type { Guide, Section, Step } from "@/data/guide/types";
 import type { LoadedPassage } from "@/lib/guide-passages";
 import { useLanguage } from "@/lib/i18n";
-import { GuideFigure } from "./GuideFigure";
 import { GuideNotice } from "./GuideNotice";
 import { PassagePlayer } from "./PassagePlayer";
 import { RecitationBlock } from "./RecitationBlock";
@@ -46,12 +45,6 @@ function StepItem({
           <p className="mt-2 text-sm leading-relaxed text-ink-dim">
             {step.body[language]}
           </p>
-        ) : null}
-
-        {step.figure ? (
-          <div className="mt-4">
-            <GuideFigure name={step.figure} />
-          </div>
         ) : null}
 
         {step.recite || step.passages ? (

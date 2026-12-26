@@ -83,7 +83,6 @@ export const salah: Guide = {
       steps: [
         {
           title: t("Opening takbir", "تکبیر تحریمہ"),
-          figure: "takbir",
           body: t(
             "Stand facing the qiblah, raise your hands (men to the ears, women to the shoulders) and say the takbir. Then place the right hand over the left, men below the navel and women on the chest, and look where your forehead will rest.",
             "قبلہ رخ کھڑے ہوں، ہاتھ اٹھائیں (مرد کانوں تک، عورتیں کندھوں تک) اور تکبیر کہیں۔ پھر دایاں ہاتھ بائیں پر باندھیں، مرد ناف کے نیچے اور عورتیں سینے پر، اور نگاہ سجدے کی جگہ رکھیں۔",
@@ -92,7 +91,6 @@ export const salah: Guide = {
         },
         {
           title: t("Opening praise", "ثنا"),
-          figure: "qiyam",
           recite: [
             {
               audio: hisn(28),
@@ -138,7 +136,6 @@ export const salah: Guide = {
         },
         {
           title: t("Bow: ruku", "رکوع"),
-          figure: "ruku",
           body: t(
             "Say the takbir and bow with a level back, hands on the knees. Stay until still and repeat the words at least three times.",
             "تکبیر کہہ کر رکوع میں جائیں، کمر سیدھی اور ہاتھ گھٹنوں پر رکھیں۔ اطمینان سے ٹھہریں اور کم از کم تین بار تسبیح پڑھیں۔",
@@ -155,7 +152,6 @@ export const salah: Guide = {
         },
         {
           title: t("Stand up again: qawmah", "قومہ"),
-          figure: "qawmah",
           body: t(
             "Rise fully and pause. Praying alone, say the first phrase on the way up and the second once upright. Behind an imam, say only the second.",
             "پوری طرح سیدھے کھڑے ہوں۔ اکیلے نماز پڑھتے ہوئے اٹھتے وقت پہلا کلمہ اور کھڑے ہو کر دوسرا کلمہ کہیں۔ امام کے پیچھے صرف دوسرا کلمہ کہیں۔",
@@ -177,7 +173,6 @@ export const salah: Guide = {
         },
         {
           title: t("Prostrate: sajdah", "سجدہ"),
-          figure: "sajdah",
           body: t(
             "Say the takbir and go down on seven points: forehead with nose, both palms, both knees and the toes of both feet.",
             "تکبیر کہہ کر سات اعضاء پر سجدہ کریں: پیشانی ناک سمیت، دونوں ہتھیلیاں، دونوں گھٹنے اور دونوں پاؤں کی انگلیاں۔",
@@ -194,7 +189,6 @@ export const salah: Guide = {
         },
         {
           title: t("Sit, then prostrate again", "جلسہ اور دوسرا سجدہ"),
-          figure: "sitting",
           body: t(
             "Sit up with the takbir until still, then make a second sajdah the same way. That completes one rakat. The words below are optional; sitting until still is what is required.",
             "تکبیر کہہ کر اطمینان سے بیٹھیں، پھر اسی طرح دوسرا سجدہ کریں۔ اس طرح ایک رکعت مکمل ہوئی۔ نیچے کے کلمات اختیاری ہیں، اطمینان سے بیٹھنا ضروری ہے۔",
@@ -217,7 +211,6 @@ export const salah: Guide = {
         },
         {
           title: t("Sit for the tashahhud", "تشہد"),
-          figure: "tashahhud",
           body: t(
             "After the second sajdah remain sitting. Raise the right index finger at the words of testimony.",
             "دوسرے سجدے کے بعد بیٹھے رہیں۔ شہادت کے کلمات پر دائیں ہاتھ کی شہادت کی انگلی اٹھائیں۔",
@@ -248,7 +241,6 @@ export const salah: Guide = {
         },
         {
           title: t("End with the salam", "سلام"),
-          figure: "salam",
           body: t(
             "Turn your face to the right and say it, then to the left. The prayer is complete.",
             "پہلے دائیں طرف چہرہ پھیر کر سلام کہیں، پھر بائیں طرف۔ نماز مکمل ہو گئی۔",
@@ -263,8 +255,8 @@ export const salah: Guide = {
         },
       ],
       note: t(
-        "The drawings show how men pray. In the Hanafi school women keep their limbs close: hands folded on the chest, a shallower bow, a low and compact sajdah with the forearms resting on the ground, and sitting with both feet out to the right.",
-        "تصویروں میں مردوں کی نماز کا طریقہ دکھایا گیا ہے۔ حنفی مسلک میں عورتیں اعضاء سمیٹ کر رکھیں: ہاتھ سینے پر باندھیں، رکوع میں کم جھکیں، سجدہ سمٹ کر کریں اور بازو زمین پر رکھیں، اور دونوں پاؤں دائیں طرف نکال کر بیٹھیں۔",
+        "These steps describe how men pray. In the Hanafi school women keep their limbs close: hands folded on the chest, a shallower bow, a low and compact sajdah with the forearms resting on the ground, and sitting with both feet out to the right.",
+        "اوپر مردوں کی نماز کا طریقہ بیان کیا گیا ہے۔ حنفی مسلک میں عورتیں اعضاء سمیٹ کر رکھیں: ہاتھ سینے پر باندھیں، رکوع میں کم جھکیں، سجدہ سمٹ کر کریں اور بازو زمین پر رکھیں، اور دونوں پاؤں دائیں طرف نکال کر بیٹھیں۔",
       ),
     },
     {

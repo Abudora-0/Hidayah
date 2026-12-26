@@ -249,7 +249,7 @@ export function SettingsPanel() {
               min={20}
               max={56}
               step={2}
-              label="Arabic reading size"
+              label="Reading size"
               suffix="px"
             />
           </Row>

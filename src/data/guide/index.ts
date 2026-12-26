@@ -26,8 +26,8 @@ export const GUIDES: Guide[] = [
 ];
 
 export const GUIDE_NOTE = text(
-  "These guides follow the Hanafi method. They were put together with care, but there may be mistakes in the text, translations, transliterations, drawings or recordings. Use them as a reference, do not rely on them blindly, and check anything that matters with a scholar you trust. They are not a fatwa.",
-  "یہ رہنمائی فقہ حنفی کے مطابق ہے۔ اسے احتیاط سے تیار کیا گیا ہے، پھر بھی متن، ترجمے، تلفظ، تصویروں یا آڈیو میں غلطی ہو سکتی ہے۔ اسے حوالے کے طور پر استعمال کریں، آنکھ بند کر کے بھروسا نہ کریں، اور اہم مسئلہ کسی قابل اعتماد عالم سے تصدیق کر لیں۔ یہ فتویٰ نہیں ہے۔",
+  "These guides follow the Hanafi method. They were put together with care, but there may be mistakes in the text, translations, transliterations or recordings. Use them as a reference, do not rely on them blindly, and check anything that matters with a scholar you trust. They are not a fatwa.",
+  "یہ رہنمائی فقہ حنفی کے مطابق ہے۔ اسے احتیاط سے تیار کیا گیا ہے، پھر بھی متن، ترجمے، تلفظ یا آڈیو میں غلطی ہو سکتی ہے۔ اسے حوالے کے طور پر استعمال کریں، آنکھ بند کر کے بھروسا نہ کریں، اور اہم مسئلہ کسی قابل اعتماد عالم سے تصدیق کر لیں۔ یہ فتویٰ نہیں ہے۔",
 );
 
 export function findGuide(slug: string) {

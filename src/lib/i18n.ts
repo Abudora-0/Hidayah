@@ -295,7 +295,7 @@ const UR: Record<string, string> = {
   "settings.playSound": "آواز چلائیں",
   "settings.playSoundNote": "ایک گھنٹی، یا آپ کی اپنی adhan.mp3 اگر نصب ہو",
   "settings.reading": "پڑھائی",
-  "settings.arabicSize": "عربی متن کا حجم",
+  "settings.arabicSize": "متن کا حجم",
   "settings.showEnglish": "انگریزی ترجمہ دکھائیں",
   "settings.showUrdu": "اردو ترجمہ دکھائیں",
   "settings.reciter": "قاری",
@@ -576,7 +576,7 @@ const EN: Record<string, string> = {
   "settings.playSoundNote":
     "A chime, or your own adhan.mp3 if one is installed",
   "settings.reading": "Reading",
-  "settings.arabicSize": "Arabic size",
+  "settings.arabicSize": "Reading size",
   "settings.showEnglish": "Show English",
   "settings.showUrdu": "Show Urdu",
   "settings.reciter": "Reciter",

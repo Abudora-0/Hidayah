@@ -43,7 +43,6 @@ export const wudu: Guide = {
         },
         {
           title: t("Wash your hands", "ہاتھ دھوئیں"),
-          figure: "hands",
           body: t(
             "Wash both hands up to the wrists three times, passing water between the fingers.",
             "دونوں ہاتھ کلائیوں تک تین بار دھوئیں اور انگلیوں کا خلال کریں۔",
@@ -51,7 +50,6 @@ export const wudu: Guide = {
         },
         {
           title: t("Rinse your mouth", "کلی کریں"),
-          figure: "mouth",
           body: t(
             "Rinse three times. Using a miswak or brushing first is from the Sunnah.",
             "تین بار کلی کریں۔ اس سے پہلے مسواک کرنا سنت ہے۔",
@@ -59,7 +57,6 @@ export const wudu: Guide = {
         },
         {
           title: t("Clean your nose", "ناک میں پانی ڈالیں"),
-          figure: "nose",
           body: t(
             "Draw water into the nose with the right hand and blow it out with the left, three times. Go gently while fasting.",
             "دائیں ہاتھ سے ناک میں پانی ڈالیں اور بائیں ہاتھ سے صاف کریں، تین بار۔ روزے میں احتیاط کریں۔",
@@ -67,12 +64,10 @@ export const wudu: Guide = {
         },
         {
           title: t("Wash your face", "چہرہ دھوئیں"),
-          figure: "face",
           body: t("Wash the whole face three times.", "پورا چہرہ تین بار دھوئیں۔"),
         },
         {
           title: t("Wash your arms", "بازو دھوئیں"),
-          figure: "arms",
           body: t(
             "The right arm up to and including the elbow three times, then the left.",
             "پہلے دایاں ہاتھ کہنی سمیت تین بار دھوئیں، پھر بایاں۔",
@@ -80,7 +75,6 @@ export const wudu: Guide = {
         },
         {
           title: t("Wipe your head and ears", "سر اور کانوں کا مسح"),
-          figure: "head-wipe",
           body: t(
             "With wet hands, wipe from the front of the head to the back once. Then wipe inside the ears with the index fingers and behind them with the thumbs.",
             "گیلے ہاتھوں سے ایک بار سر کے اگلے حصے سے پیچھے تک مسح کریں۔ پھر شہادت کی انگلیوں سے کانوں کے اندر اور انگوٹھوں سے کانوں کے پیچھے مسح کریں۔",
@@ -88,7 +82,6 @@ export const wudu: Guide = {
         },
         {
           title: t("Wash your feet", "پاؤں دھوئیں"),
-          figure: "feet",
           body: t(
             "The right foot up to and including the ankle three times, then the left, cleaning between the toes.",
             "پہلے دایاں پاؤں ٹخنے سمیت تین بار دھوئیں، پھر بایاں، اور انگلیوں کا خلال کریں۔",
@@ -170,7 +163,6 @@ export const ghusl: Guide = {
       steps: [
         {
           title: t("Intend and wash your hands", "نیت کریں اور ہاتھ دھوئیں"),
-          figure: "hands",
           body: t(
             "Intend to purify yourself, say Bismillah and wash both hands to the wrists.",
             "پاکی کی نیت کریں، بسم اللہ پڑھیں اور دونوں ہاتھ کلائیوں تک دھوئیں۔",
@@ -192,7 +184,6 @@ export const ghusl: Guide = {
         },
         {
           title: t("Pour water over your head", "سر پر پانی ڈالیں"),
-          figure: "pour",
           body: t(
             "Pour three times, working the water to the roots of the hair.",
             "تین بار پانی ڈالیں اور بالوں کی جڑوں تک پہنچائیں۔",
@@ -200,7 +191,6 @@ export const ghusl: Guide = {
         },
         {
           title: t("Wash the whole body", "پورا جسم دھوئیں"),
-          figure: "body",
           body: t(
             "The right side first, then the left, then everywhere else, including the navel, behind the ears and between the toes.",
             "پہلے دائیں جانب، پھر بائیں جانب، پھر باقی پورے جسم پر۔ ناف، کانوں کے پیچھے اور انگلیوں کے درمیان کا خیال رکھیں۔",
@@ -241,7 +231,6 @@ export const tayammum: Guide = {
         },
         {
           title: t("Strike clean earth and wipe your face", "پاک مٹی پر ہاتھ ماریں اور چہرے کا مسح کریں"),
-          figure: "strike",
           body: t(
             "Pat both palms on clean earth, sand or stone, shake off the excess and wipe the whole face.",
             "دونوں ہتھیلیاں پاک مٹی، ریت یا پتھر پر ماریں، زائد مٹی جھاڑیں اور پورے چہرے پر پھیریں۔",
@@ -249,7 +238,6 @@ export const tayammum: Guide = {
         },
         {
           title: t("Strike again and wipe your arms", "دوبارہ ہاتھ ماریں اور بازوؤں کا مسح کریں"),
-          figure: "wipe-arms",
           body: t(
             "Pat the earth a second time and wipe both arms including the elbows.",
             "دوسری بار ہاتھ مار کر دونوں بازوؤں کا کہنیوں سمیت مسح کریں۔",
