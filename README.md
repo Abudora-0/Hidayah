@@ -10,7 +10,7 @@ Prayer times for where you are, the Hijri calendar, the whole Quran in Arabic,
 English and Urdu with tafsir and recitation, the major Hadith collections, and
 step by step guides to the basics of Muslim life.
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-D4AF37?style=flat-square)](LICENSE)
+[![License: all rights reserved](https://img.shields.io/badge/License-All_rights_reserved-D4AF37?style=flat-square)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org)
 [![React](https://img.shields.io/badge/React-19-087EA4?style=flat-square&logo=react&logoColor=white)](https://react.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -362,7 +362,8 @@ and fails the build.
 
 ## Contributing
 
-Issues and pull requests are welcome. Before you open a pull request:
+Issues and pull requests are welcome, on the terms in
+[CONTRIBUTING.md](CONTRIBUTING.md). Before you open a pull request:
 
 ```bash
 npm run check
@@ -373,12 +374,12 @@ themed.
 
 ## Licence
 
-[MIT](LICENSE).
+© 2026 Muhammad Abdullah. All rights reserved. You may read the code and run it for your own use. Publishing or selling it needs written permission. See [LICENSE](LICENSE).
 
 The Quran text, translations, tafsir, Hadith and recordings belong to their
 publishers and reciters and are served from the sources listed above. The fonts
 in `src/app/fonts`, Indopak Nastaleeq by QuranWBW and Jameel Noori Nastaleeq,
-belong to their authors. The MIT licence covers this application, not that
+belong to their authors. That licence covers this application, not that
 material.
 
 <div align="center">

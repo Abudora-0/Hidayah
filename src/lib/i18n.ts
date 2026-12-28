@@ -307,7 +307,7 @@ const UR: Record<string, string> = {
   // Footer
   "footer.browse": "صفحات",
   "footer.builtOn": "مآخذ",
-  "footer.licence": "ایم آئی ٹی لائسنس کے تحت جاری",
+  "footer.licence": "جملہ حقوق محفوظ ہیں",
   "footer.note":
     "نماز کے اوقات آپ کے آلے پر شمار ہوتے ہیں، اس لیے آف لائن بھی کام کرتے ہیں۔ تاریخیں ام القریٰ تقویم کے مطابق ہیں اور مقامی اعلان سے ایک دن مختلف ہو سکتی ہیں۔",
 };
@@ -587,7 +587,7 @@ const EN: Record<string, string> = {
 
   "footer.browse": "Browse",
   "footer.builtOn": "Built on",
-  "footer.licence": "Released under the MIT licence",
+  "footer.licence": "All rights reserved",
   "footer.note":
     "Prayer times are calculated on your device, so they work offline. Occasion dates follow the Umm al Qura calendar, which is calculated rather than sighted, and may fall a day either side of your local announcement.",
 };
